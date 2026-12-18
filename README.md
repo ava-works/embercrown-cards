@@ -19,12 +19,19 @@ Queen Isolde.
 - **8 effect kinds** — strike, guard, burn, draw, heal, weaken, surge, rally.
 - **12 rivals** with distinct personalities (aggressive, guardian, trickster,
   balanced, royal). Each commits to a plan before your turn and the intent
-  banner shows it in plain words — shield, weaken, or race it.
-- **Faction Surges** — play 3 cards of one faction in a turn for a bonus.
+  banner forecasts it live — incoming damage, your shield, HP you would
+  lose, plus Weak/Burn/rival gains — recomputed after every card you play,
+  so shield, weaken, or race it with exact numbers.
+- **Faction Surges** — play 3 cards of one faction in a turn for a bonus,
+  with a live surge-progress row (Ember 2/3) on the table.
 - **Counter wheel** — Ember > Thorn > Star > Tide > Ember: playing into your
   counter deals +2 damage.
-- **4 modes** — Campaign ladder with stars and unlocks, Quick Duel, endless
+- **4 modes** — Campaign ladder with stars, unlocks, and a League Champion
+  ending (ladder progression is Campaign-only), Quick Duel, endless
   Gauntlet, and a seeded Daily Duel. Plus a 96-card collection browser.
+- **Verified balance** — `node sim.mjs` runs 480 seeded greedy-player duels
+  (80% wins, 6.2 turns average, no stalls) and asserts the intent forecast
+  equals the resolved damage every turn (0 mismatches in 2,531 turns).
 - Keyboard (1–8 to play, Space to end turn) and mouse, synthesised sound,
   progress saved locally. No network, no build step.
 

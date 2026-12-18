@@ -132,8 +132,10 @@ function rollDraft() {
 function finishDuel() {
   const won = battle.winner === "player";
   let stars = 0;
+  const champion = won && mode === "campaign" && rivalIndex === 11;
   if (!shot) {
-    if (won) stars = recordWin(progress, rivalIndex, battle.player.hp, battle.player.maxHp);
+    if (won) stars = recordWin(progress, rivalIndex, battle.player.hp,
+      battle.player.maxHp, mode === "campaign");
     else recordLoss(progress);
     if (mode === "gauntlet") {
       if (won) { gauntletStreak += 1; gauntletHp = Math.min(34, battle.player.hp + 8); }
@@ -148,17 +150,19 @@ function finishDuel() {
     }
   } else stars = 3;
   draftChoices = [];
-  if (won && mode !== "gauntlet") rollDraft();
-  if (won && mode === "gauntlet") rollDraft();
+  if (won && !champion) rollDraft();
   view = "end";
   app.innerHTML = endScreen({
     won, rival: RIVALS[rivalIndex], stars, stats: battle.stats,
-    draft: draftChoices, modeLabel: MODE_LABEL[mode],
+    draft: draftChoices, modeLabel: MODE_LABEL[mode], champion,
     streak: mode === "gauntlet" ? gauntletStreak : undefined,
   });
   if (won) { sfx.win(); confettiBurst(); } else sfx.lose();
 }
 function nextDuel() {
+  if (mode === "campaign" && rivalIndex === 11 && battle.winner === "player") {
+    view = "title"; render(); return; // champion: no Queen rematch loop
+  }
   if (mode === "campaign") startDuel(Math.min(11, rivalIndex + (battle.winner === "player" ? 1 : 0)));
   else if (mode === "gauntlet" && battle.winner === "player") {
     startDuel(Math.floor(Math.random() * 12), undefined, gauntletHp);
@@ -227,6 +231,7 @@ function shotState(name) {
     battle.player.hp = 26; battle.player.shield = 6; battle.player.strength = 1;
     battle.rival.hp = 21; battle.rival.burn = 2; battle.rival.shield = 4;
     battle.rival.lastFaction = "thorn";
+    battle.player.lastFaction = "ember";
     battle.player.hand = ["ember-18", "tide-13", "thorn-18", "star-15", "ember-8", "tide-14"];
     battle.rival.hand = ["star-16", "star-8", "tide-13", "star-4"];
     battle.playedThisTurn = [CARD_BY_ID["ember-6"], CARD_BY_ID["ember-3"]];

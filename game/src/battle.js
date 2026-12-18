@@ -63,6 +63,11 @@ export function refreshIntent(state) {
   state.plan = planRivalTurn(state);
   state.intent = describeIntent(state, state.plan);
 }
+// Committed rival cards stay frozen; only the forecast numbers move,
+// recomputed after each player card so the banner never goes stale.
+export function forecastIntent(state) {
+  state.intent = describeIntent(state, state.plan);
+}
 
 // Play one card from a hand. Returns animation events for the UI.
 export function playCard(state, who, handIndex) {
@@ -74,14 +79,15 @@ export function playCard(state, who, handIndex) {
   me.hand.splice(handIndex, 1);
   me.discard.push(id);
   const events = [{ type: "played", who, card }];
-  const counter = counterBonus(card.faction, foe.lastFaction);
+  const damaging = card.kind !== "guard" && card.kind !== "heal";
+  const counter = damaging ? counterBonus(card.faction, foe.lastFaction) : 0;
   const hit = (base) => Math.max(0, base + me.strength + counter - me.weak);
   if (counter && who === "player") state.stats.counters += 1;
   switch (card.kind) {
     case "strike": events.push(hurt(state, foe, hit(card.power), card.name)); break;
     case "burn":
       events.push(hurt(state, foe, hit(card.power), card.name));
-      foe.burn += Math.ceil(card.power / 2);
+      foe.burn = Math.min(12, foe.burn + Math.ceil(card.power / 2));
       events.push({ type: "status", target: who === "player" ? "rival" : "player",
         label: `Burn ${foe.burn}` });
       break;
@@ -126,6 +132,7 @@ export function playCard(state, who, handIndex) {
       if (who === "player") state.energy += 2; }
   }
   checkEnd(state);
+  if (who === "player" && !state.over) forecastIntent(state);
   return events;
 }
 

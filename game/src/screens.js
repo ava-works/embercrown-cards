@@ -10,6 +10,11 @@ export function proofStrip() {
     `<span class="dot">•</span><span>4 Factions</span><span class="dot">•</span>` +
     `<span>4 Modes</span></div>`;
 }
+function headlineValue(card) {
+  if (card.kind === "draw" || card.kind === "weaken") return card.power + 2;
+  if (card.kind === "surge" || card.kind === "rally") return card.power + 3;
+  return card.power;
+}
 export function cardHtml(card, opts = {}) {
   const f = FACTIONS[card.faction];
   const cls = ["card", `f-${card.faction}`, `rarity-${card.rarity}`,
@@ -21,8 +26,9 @@ export function cardHtml(card, opts = {}) {
     <span class="shape">${f.shape}</span>
     <span class="card-name">${card.name}</span>
     <span class="art art-${card.faction}"><span class="glyph">${f.glyph}</span></span>
-    <span class="faction-line">${f.shape} ${f.name} · ${card.kind} · ${card.rarity}</span>
+    <span class="faction-line">${f.shape} ${f.name} · ${card.kind}</span>
     <span class="fx">${card.text}</span>
+    <span class="power" style="background:${f.color}">${headlineValue(card)}</span>
     ${opts.key ? `<span class="key-hint">key ${opts.key}</span>` : ""}
   </${tag}>`;
 }
@@ -103,6 +109,12 @@ export function battleScreen(state, modeLabel) {
     : state.phase === "player"
       ? `YOUR TURN — Turn ${state.turn}`
       : `${r.name.toUpperCase()} IS PLAYING…`;
+  const surgeChips = Object.keys(FACTIONS).map((key) => {
+    const n = state.playedThisTurn.filter((c) => c.faction === key).length;
+    const cls = n >= 3 ? "done" : n === 2 ? "near" : "";
+    return `<span class="surge-chip ${cls}" style="border-color:${FACTIONS[key].color}">` +
+      `${FACTIONS[key].shape} ${FACTIONS[key].name} ${Math.min(n, 3)}/3${n >= 3 ? " ✓" : ""}</span>`;
+  }).join("");
   return `${proofStrip()}
   <main class="battle">
     <section class="fighter-row">
@@ -116,6 +128,8 @@ export function battleScreen(state, modeLabel) {
       <div class="intent">
         <div class="label">${r.name}'s intent — next turn</div>
         <div class="plan">${state.intent ? state.intent.text : "—"}</div>
+        ${state.intent && state.intent.detail
+          ? `<div class="intent-detail">${state.intent.detail}</div>` : ""}
         <div class="hint">${STYLE_LABEL[r.style]} · shield or weaken to counter</div>
       </div>
     </section>
@@ -124,6 +138,7 @@ export function battleScreen(state, modeLabel) {
       <div class="win-condition">${modeLabel} · First to reduce the other to <b>0 HP</b> wins ·
         click a card (or keys 1–8) to play it</div>
       <div class="played-row">${played || `<span class="battle-log">Cards played this turn land here — 3 of one faction triggers a Surge.</span>`}</div>
+      <div class="surge-row"><span class="surge-label">Faction Surge</span>${surgeChips}</div>
       <div class="battle-log">${state.log[state.log.length - 1] || ""}</div>
     </section>
     <section class="fighter-row">
@@ -148,7 +163,7 @@ export function battleScreen(state, modeLabel) {
   </main>`;
 }
 
-export function endScreen({ won, rival, stars, stats, draft, modeLabel, streak }) {
+export function endScreen({ won, rival, stars, stats, draft, modeLabel, streak, champion }) {
   const draftHtml = won && draft && draft.length ? `
     <div class="draft-title">Draft one card into your deck</div>
     <div class="draft-row">${draft.map((card, i) =>
@@ -156,11 +171,13 @@ export function endScreen({ won, rival, stars, stats, draft, modeLabel, streak }
   return `${proofStrip()}
   <main class="end-screen">
     ${won ? "" : `<div class="portrait" style="width:110px;height:110px;flex-basis:110px;font-size:56px;margin-bottom:14px;border-color:${FACTIONS[rival.faction].color}">${rival.face}</div>`}
-    <div class="end-banner ${won ? "win" : "lose"}">${won ? "♛ VICTORY" : "DEFEAT"}</div>
+    <div class="end-banner ${won ? "win" : "lose"}">${champion ? "♛ LEAGUE CHAMPION" : won ? "♛ VICTORY" : "DEFEAT"}</div>
     ${won ? `<div class="end-stars">${"★".repeat(stars)}${"☆".repeat(3 - stars)}</div>` : ""}
-    <p class="end-sub">${won
-      ? `${rival.name} ${rival.title} yields the chair. “${rival.taunt}” — not today.`
-      : `${rival.name} ${rival.title} keeps the chair. “${rival.taunt}”`}</p>
+    <p class="end-sub">${champion
+      ? `Queen Isolde yields the Embercrown itself. Twelve chairs, twelve victories — the league is yours, Champion.`
+      : won
+        ? `${rival.name} ${rival.title} yields the chair. “${rival.taunt}” — not today.`
+        : `${rival.name} ${rival.title} keeps the chair. “${rival.taunt}”`}</p>
     ${won ? "" : `<p class="end-sub" style="font-size:17px">Tip: watch the intent banner — shield the big strikes,
       weaken before their turn, and counter ${FACTIONS[rival.faction].shape} ${FACTIONS[rival.faction].name}
       with the faction that beats it.</p>`}
@@ -173,9 +190,9 @@ export function endScreen({ won, rival, stars, stats, draft, modeLabel, streak }
       ${streak !== undefined ? `<span><b>${streak}</b>gauntlet streak</span>` : ""}
     </div>
     <div class="end-actions">
-      ${won && draft && draft.length ? "" :
+      ${champion || (won && draft && draft.length) ? "" :
         `<button class="mode-btn primary" data-action="again">${won ? "Next Duel" : "Rematch"}</button>`}
-      <button class="mode-btn" data-action="title">League Ladder</button>
+      <button class="mode-btn ${champion ? "primary" : ""}" data-action="title">League Ladder</button>
     </div>
     <p class="end-sub" style="font-size:15px">${modeLabel}</p>
   </main>`;

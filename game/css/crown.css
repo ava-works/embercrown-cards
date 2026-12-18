@@ -21,7 +21,7 @@ body {
 button { font-family: inherit; cursor: pointer; }
 .proof-strip {
   display: flex; justify-content: center; gap: 14px; align-items: center;
-  padding: 7px 10px; font-size: 15px; letter-spacing: .14em; font-weight: bold;
+  padding: 9px 10px; font-size: 19px; letter-spacing: .12em; font-weight: bold;
   color: var(--brass); text-transform: uppercase; white-space: nowrap;
   border-bottom: 1px solid #ffffff22; background: #00000033;
 }
@@ -70,10 +70,10 @@ button { font-family: inherit; cursor: pointer; }
 .title-foot b { color: var(--ink); }
 
 /* ---------- battle table ---------- */
-.battle { flex: 1; display: flex; flex-direction: column; padding: 4px 18px 8px; min-height: 0; }
+.battle { flex: 1; display: flex; flex-direction: column; padding: 2px 18px 4px; min-height: 0; }
 .fighter-row { display: flex; align-items: center; gap: 16px; }
 .portrait {
-  width: 86px; height: 86px; border-radius: 50%; flex: 0 0 86px;
+  width: 78px; height: 78px; border-radius: 50%; flex: 0 0 78px;
   display: grid; place-items: center; font-size: 44px; font-weight: bold;
   border: 3.5px solid var(--brass); background: radial-gradient(circle at 35% 30%, #2c6a63, #0d2b2a);
   box-shadow: 0 5px 14px #00000077; position: relative;
@@ -98,11 +98,12 @@ button { font-family: inherit; cursor: pointer; }
 .badge.strong { color: #ffd75e; border-color: #ffd75e; }
 .badge.regen { color: #8fe08a; border-color: #8fe08a; }
 .intent {
-  margin-left: auto; text-align: center; background: #3d1410cc; border: 2px solid var(--ember);
-  border-radius: 14px; padding: 9px 20px; min-width: 235px;
+  margin-left: auto; text-align: center; background: #3d1410cc; border: 2.5px solid var(--ember);
+  border-radius: 14px; padding: 8px 22px; min-width: 330px;
 }
-.intent .label { font-size: 13px; letter-spacing: .2em; text-transform: uppercase; color: #ffb59e; }
-.intent .plan { font-size: 24px; font-weight: bold; color: #fff; line-height: 1.2; }
+.intent .label { font-size: 14px; letter-spacing: .2em; text-transform: uppercase; color: #ffb59e; }
+.intent .plan { font-size: 31px; font-weight: bold; color: #fff; line-height: 1.15; white-space: nowrap; }
+.intent-detail { font-size: 17px; font-weight: bold; color: #ffd75e; margin-top: 2px; }
 .intent .hint { font-size: 13.5px; color: #ffd9cc; }
 .opp-hand { display: flex; gap: 6px; margin-left: 18px; }
 .card-back {
@@ -112,18 +113,18 @@ button { font-family: inherit; cursor: pointer; }
     repeating-linear-gradient(45deg, #1d4a45 0 7px, #173f3c 7px 14px);
   box-shadow: 0 3px 7px #00000066;
 }
-.table-center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 0; background: radial-gradient(ellipse 62% 88% at 50% 50%, #1d4a4555 0%, transparent 70%); border-radius: 50%; }
+.table-center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-height: 0; background: radial-gradient(ellipse 62% 88% at 50% 50%, #1d4a4555 0%, transparent 70%); border-radius: 50%; }
 .turn-banner {
-  font-size: 27px; font-weight: bold; letter-spacing: .06em; padding: 6px 30px;
+  font-size: 25px; font-weight: bold; letter-spacing: .06em; padding: 5px 30px;
   border-radius: 999px; background: #00000055; border: 2px solid var(--brass);
   color: #ffe9a8; text-shadow: 0 2px 3px #000;
 }
 .turn-banner.theirs { border-color: var(--ember); color: #ffc9b8; }
 .win-condition { font-size: 16.5px; color: var(--ink-dim); }
 .win-condition b { color: var(--ink); }
-.played-row { display: flex; gap: 12px; min-height: 134px; align-items: center; }
+.played-row { display: flex; gap: 12px; min-height: 108px; align-items: center; }
 .mini-card {
-  width: 96px; height: 134px; border-radius: 10px; padding: 7px; position: relative;
+  width: 92px; height: 108px; border-radius: 10px; padding: 7px; position: relative;
   border: 2.5px solid; background: linear-gradient(180deg, #fdf6e0, #e8d9b0); color: #2b2118;
   box-shadow: 0 5px 12px #00000077; animation: slap .28s ease-out;
 }
@@ -131,6 +132,14 @@ button { font-family: inherit; cursor: pointer; }
 .mini-card .mc-name { font-size: 13.5px; font-weight: bold; line-height: 1.12; padding-right: 17px; }
 .mini-card .mc-fx { font-size: 12.5px; margin-top: 4px; line-height: 1.25; }
 .mini-card .mc-shape { position: absolute; right: 6px; top: 4px; font-size: 19px; }
+.surge-row { display: flex; gap: 8px; align-items: center; }
+.surge-label { font-size: 13px; letter-spacing: .18em; text-transform: uppercase; color: var(--ink-dim); font-weight: bold; }
+.surge-chip {
+  font-size: 16px; font-weight: bold; padding: 3px 12px; border-radius: 999px;
+  background: #00000066; border: 2px solid #ffffff38; color: var(--ink-dim);
+}
+.surge-chip.near { color: #fff; background: #9a6f2266; box-shadow: 0 0 12px #e8b34b88; }
+.surge-chip.done { color: #ffe9a8; background: #9a6f2299; }
 .battle-log { font-size: 16px; color: var(--ink-dim); min-height: 22px; font-style: italic; text-align: center; }
 .battle-log b { color: var(--ink); font-style: normal; }
 
@@ -146,7 +155,7 @@ button { font-family: inherit; cursor: pointer; }
 .energy-orb .lbl { font-size: 11.5px; letter-spacing: .16em; text-transform: uppercase; font-weight: bold; }
 .piles { text-align: center; font-size: 14.5px; color: var(--ink-dim); line-height: 1.5; min-width: 92px; }
 .piles b { color: var(--ink); font-size: 19px; display: block; }
-.hand { flex: 1; display: flex; justify-content: center; align-items: flex-end; gap: 7px; min-width: 0; min-height: calc(var(--card-h) + 16px); }
+.hand { flex: 1; display: flex; justify-content: center; align-items: flex-end; gap: 7px; min-width: 0; min-height: calc(var(--card-h) + 8px); }
 .end-turn {
   background: linear-gradient(180deg, #c98a2b, #9a6f22); color: #fff7e0;
   border: 2.5px solid #ffe9a8; border-radius: 14px; padding: 14px 18px;
@@ -171,24 +180,29 @@ button { font-family: inherit; cursor: pointer; }
 }
 .card.unaffordable { filter: saturate(.35) brightness(.72); }
 .card .cost {
-  position: absolute; left: -9px; top: -9px; width: 40px; height: 40px; border-radius: 50%;
+  position: absolute; left: -15px; top: -15px; width: 48px; height: 48px; border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #ffeeb0, #d99a26 72%);
-  border: 2.5px solid #fff0c0; color: #4a2f00; font-size: 22px; font-weight: bold;
+  border: 3px solid #fff0c0; color: #4a2f00; font-size: 28px; font-weight: bold;
   display: grid; place-items: center; box-shadow: 0 3px 8px #00000077; z-index: 2;
 }
-.card .shape { position: absolute; right: 8px; top: 6px; font-size: 27px; line-height: 1; }
-.card .card-name { margin-left: 17px; font-size: 16.5px; font-weight: bold; line-height: 1.14; padding-right: 26px; min-height: 40px; }
+.card .shape { position: absolute; right: 7px; top: 7px; font-size: 22px; line-height: 1; }
+.card .card-name { margin-left: 26px; font-size: 17px; font-weight: bold; line-height: 1.14; padding-right: 24px; min-height: 40px; }
 .card .art {
-  flex: 0 0 54px; height: 54px; border-radius: 9px; margin: 5px 0 7px; position: relative; overflow: hidden;
+  flex: 0 0 36px; height: 36px; border-radius: 9px; margin: 3px 0 5px; position: relative; overflow: hidden;
   border: 1.5px solid #00000033; display: grid; place-items: center;
 }
-.card .art .glyph { font-size: 44px; filter: drop-shadow(0 3px 3px #00000066); }
-.card .faction-line { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; font-weight: bold; }
-.card .fx { font-size: 15px; line-height: 1.32; margin-top: 3px; flex: 1; }
-.card .fx b { font-size: 16.5px; }
+.card .art .glyph { font-size: 31px; filter: drop-shadow(0 3px 3px #00000066); }
+.card .faction-line { font-size: 11px; letter-spacing: .07em; text-transform: uppercase; font-weight: bold; white-space: nowrap; }
+.card .fx { font-size: 15px; line-height: 1.25; margin-top: 3px; flex: 1; padding-bottom: 20px; }
+.card .fx b { font-size: 20px; }
+.card .power {
+  position: absolute; right: 9px; top: 54px; width: 37px; height: 37px; border-radius: 50%;
+  display: grid; place-items: center; color: #fff; font-size: 21px; font-weight: bold;
+  border: 2.5px solid #fff8; text-shadow: 0 1px 2px #0009; box-shadow: 0 3px 8px #00000066;
+}
 .card .key-hint {
-  align-self: flex-end; font-size: 12px; color: #6b5836; border: 1.5px solid #6b583688;
-  border-radius: 5px; padding: 0 6px; font-weight: bold;
+  position: absolute; right: 8px; bottom: 8px; font-size: 12px; color: #6b5836;
+  border: 1.5px solid #6b583688; border-radius: 5px; padding: 0 6px; font-weight: bold;
 }
 .card.f-ember { border-color: var(--ember); } .card.f-ember .shape, .card.f-ember .faction-line { color: var(--ember); }
 .card.f-tide { border-color: var(--tide); } .card.f-tide .shape, .card.f-tide .faction-line { color: var(--tide); }

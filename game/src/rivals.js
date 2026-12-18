@@ -49,6 +49,17 @@ export function rivalDeck(rival, pool) {
   const deck = [];
   for (let i = 0; i < 13; i++) deck.push(home[(lo + i * 2) % 24].id);
   for (let i = 0; i < 5; i++) deck.push(others[(rival.power * 7 + i * 11) % others.length].id);
+  // Late-ladder tuning: swap slow heals for pressure so the top chairs
+  // threaten instead of stalling. First matching copy only.
+  const swaps = {
+    "Vex": [["ember-20", "ember-7"], ["tide-17", "ember-7"]],
+    "Orin": [["thorn-22", "thorn-18"]],
+    "Queen Isolde": [["star-11", "star-6"]],
+  }[rival.name] || [];
+  for (const [from, to] of swaps) {
+    const at = deck.indexOf(from);
+    if (at >= 0) deck[at] = to;
+  }
   return deck;
 }
 export const STYLE_LABEL = {

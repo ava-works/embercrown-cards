@@ -15,11 +15,15 @@ export function loadProgress(starterDeck) {
 export function saveProgress(progress) {
   try { localStorage.setItem(KEY, JSON.stringify(progress)); } catch { /* private mode */ }
 }
-export function recordWin(progress, rivalIndex, hpLeft, maxHp) {
+export function recordWin(progress, rivalIndex, hpLeft, maxHp, campaign = true) {
   progress.wins += 1;
   const stars = hpLeft >= maxHp * 0.66 ? 3 : hpLeft >= maxHp * 0.33 ? 2 : 1;
-  progress.stars[rivalIndex] = Math.max(progress.stars[rivalIndex] || 0, stars);
-  progress.unlocked = Math.max(progress.unlocked, Math.min(12, rivalIndex + 2));
+  // Ladder stars and unlocks are Campaign-only: beating a late rival in
+  // Quick, Gauntlet, or Daily must not open the whole ladder.
+  if (campaign) {
+    progress.stars[rivalIndex] = Math.max(progress.stars[rivalIndex] || 0, stars);
+    progress.unlocked = Math.max(progress.unlocked, Math.min(12, rivalIndex + 2));
+  }
   saveProgress(progress);
   return stars;
 }

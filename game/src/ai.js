@@ -46,27 +46,82 @@ export function planRivalTurn(state) {
   return plan;
 }
 
-// Plain-words summary of the committed plan for the intent banner.
+// Plain-words forecast of the committed plan for the intent banner.
+// The rival's cards stay frozen once committed, but the numbers are
+// re-simulated after every player action: your last faction feeds the
+// counter wheel, Weak on the rival cuts every hit, your shield absorbs
+// the total, and caps (shield 30, burn 12, heal at max HP) plus the
+// rival's own faction surge all change what actually lands.
 export function describeIntent(state, plan) {
-  let damage = 0, shield = 0, heal = 0, burn = 0, cards = plan.length;
-  let strength = state.rival.strength;
-  for (const id of plan) {
-    const c = CARD_BY_ID[id];
-    const hit = (base) => Math.max(0, base + strength +
-      counterBonus(c.faction, state.player.lastFaction) - state.rival.weak);
-    if (c.kind === "strike") damage += hit(c.power);
-    if (c.kind === "burn") { damage += hit(c.power); burn += Math.ceil(c.power / 2); }
-    if (c.kind === "draw" || c.kind === "weaken" || c.kind === "surge" ||
-        c.kind === "rally") damage += hit(c.power + (c.kind === "draw" || c.kind === "weaken" ? 2 : 3));
-    if (c.kind === "guard") shield += c.power;
-    if (c.kind === "heal") { heal += c.power; shield += Math.ceil(c.power / 2); }
-    if (c.kind === "rally") strength += c.power;
+  const rival = state.rival, player = state.player;
+  // Rival turn opens with shield halving, then its burn tick.
+  let rivalShield = Math.floor(rival.shield / 2);
+  let rivalHp = rival.hp;
+  if (rival.burn > 0) {
+    const blocked = Math.min(rivalShield, rival.burn);
+    rivalShield -= blocked;
+    rivalHp -= rival.burn - blocked;
   }
-  const parts = [];
-  if (damage) parts.push(`Strike ${damage}`);
-  if (burn) parts.push(`Burn ${burn}`);
-  if (shield) parts.push(`Shield ${shield}`);
-  if (heal) parts.push(`Heal ${heal}`);
-  if (!parts.length) parts.push("Waits and watches");
-  return { text: parts.join(" · "), damage, shield, heal, burn, cards };
+  let damage = 0, heal = 0, shieldGain = 0, weak = 0, strengthGain = 0;
+  let burnTotal = player.burn, burnAdded = 0;
+  let strength = rival.strength;
+  const factionCount = {};
+  if (rivalHp > 0) {
+    for (const id of plan) {
+      const c = CARD_BY_ID[id];
+      const hit = (base) => Math.max(0, base + strength +
+        counterBonus(c.faction, player.lastFaction) - rival.weak);
+      if (c.kind === "strike") damage += hit(c.power);
+      if (c.kind === "burn") {
+        damage += hit(c.power);
+        burnAdded += Math.ceil(c.power / 2);
+        burnTotal = Math.min(12, burnTotal + Math.ceil(c.power / 2));
+      }
+      if (c.kind === "draw" || c.kind === "weaken" || c.kind === "surge" ||
+          c.kind === "rally") {
+        damage += hit(c.power + (c.kind === "draw" || c.kind === "weaken" ? 2 : 3));
+      }
+      if (c.kind === "weaken") weak = Math.max(weak, c.power);
+      if (c.kind === "guard") {
+        const before = rivalShield;
+        rivalShield = Math.min(30, rivalShield + c.power);
+        shieldGain += rivalShield - before;
+      }
+      if (c.kind === "heal") {
+        const healed = Math.min(c.power, rival.maxHp - rivalHp);
+        rivalHp += healed; heal += healed;
+        const before = rivalShield;
+        rivalShield = Math.min(30, rivalShield + Math.ceil(c.power / 2));
+        shieldGain += rivalShield - before;
+      }
+      if (c.kind === "rally") { strength += c.power; strengthGain += c.power; }
+      factionCount[c.faction] = (factionCount[c.faction] || 0) + 1;
+      if (factionCount[c.faction] === 3) {
+        if (c.faction === "ember") damage += 6;
+        if (c.faction === "tide") {
+          const healed = Math.min(4, rival.maxHp - rivalHp);
+          rivalHp += healed; heal += healed;
+        }
+        if (c.faction === "thorn") {
+          const before = rivalShield;
+          rivalShield = Math.min(30, rivalShield + 10);
+          shieldGain += rivalShield - before;
+        }
+      }
+    }
+  }
+  const lose = Math.min(player.hp, Math.max(0, damage - player.shield));
+  const text = damage > 0
+    ? `Incoming ${damage} · Shield ${player.shield} · Lose ${lose}`
+    : "No attack incoming";
+  const detail = [];
+  if (weak) detail.push(`Weak ${weak} on you`);
+  if (burnAdded) detail.push(`Burn ${burnTotal} on you`);
+  if (shieldGain) detail.push(`Rival shield +${shieldGain}`);
+  if (heal) detail.push(`Rival heal ${heal}`);
+  if (strengthGain) detail.push(`Rival strength +${strengthGain}`);
+  if (rivalHp <= 0) detail.push("Burn finishes them first");
+  return { text, detail: detail.join(" · "), damage, lose,
+    shield: player.shield, rivalShield: shieldGain, heal,
+    burn: burnTotal, weak, cards: plan.length };
 }
